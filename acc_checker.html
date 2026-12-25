@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account Checker</title>
+<style>
+body{margin:0;background:#0a0a0a;color:#eee;font-family:system-ui,sans-serif}
+.wrap{max-width:490px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:#888;font-size:13px;margin-bottom:18px}
+.box{background:#141414;border:1px solid #2a2a2a;border-radius:16px;padding:16px;margin-bottom:12px}
+.bt{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#666;margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bt .tg{background:#1c1c1c;border:1px solid #2a2a2a;border-radius:5px;padding:2px 8px}
+.px-cnt{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:5px;padding:2px 9px;font-size:12px;font-weight:700;color:#4ade80;display:none}
+textarea{width:100%;background:#0f0f0f;border:1px solid #333;border-radius:12px;color:#fff;padding:12px;font-size:13px;font-family:monospace;box-sizing:border-box;resize:vertical}
+textarea:focus{outline:none;border-color:#555}
+textarea::placeholder{color:#555}
+.row{margin-top:10px}
+.inp{width:100%;background:#0f0f0f;border:1px solid #333;border-radius:10px;padding:11px 13px;color:#fff;font-size:13px;box-sizing:border-box;display:block}
+.inp:focus{outline:none;border-color:#555}
+.inp::placeholder{color:#555}
+select.inp option{background:#1a1a1a}
+input[type=file].inp{color:#888;cursor:pointer;padding:9px 11px}
+input[type=file].inp::-webkit-file-upload-button{background:#222;border:1px solid #444;border-radius:7px;color:#fff;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;margin-right:10px}
+.row2{display:flex;gap:8px;margin-top:10px}
+.row2 .inp{flex:1}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:10px 13px;background:#0f0f0f;border:1px solid #2a2a2a;border-radius:10px}
+.toggle-row span{font-size:13px;color:#aaa}
+.toggle{width:40px;height:22px;background:#333;border-radius:99px;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:left .2s}
+.toggle.on{background:#4ade80}
+.toggle.on::after{left:21px}
+.load-btn{background:#1c1c1c;border:1px solid #333;border-radius:8px;padding:9px 14px;color:#aaa;font-size:12px;font-weight:700;cursor:pointer;margin-top:8px;width:100%;transition:all .15s}
+.load-btn:hover{background:#222;color:#fff}
+.btn{width:100%;margin-top:14px;background:#fff;color:#000;border:0;border-radius:12px;padding:14px;font-weight:800;font-size:15px;cursor:pointer;transition:all .2s;display:block}
+.btn:hover{background:#e8e8e8;transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.prog{height:5px;background:#1c1c1c;border-radius:99px;margin-top:14px;overflow:hidden;display:none}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#4ade80,#22c55e);transition:width .35s}
+.stxt{text-align:center;margin-top:10px;font-size:13px;color:#aaa;min-height:20px;line-height:1.6}
+/* stats */
+.stats{display:none;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:14px}
+.sc{background:#0f0f0f;border:1px solid #222;border-radius:11px;padding:11px 10px;text-align:center}
+.sc b{display:block;font-size:17px;font-weight:800;line-height:1}
+.sc span{font-size:11px;color:#777;display:block;margin-top:3px}
+.ok{color:#4ade80}.bad{color:#f87171}.am{color:#fbbf24}.pu{color:#a78bfa}
+/* downloads */
+.dl{display:none;flex-wrap:wrap;gap:7px;margin-top:12px}
+.dl button{padding:10px 14px;border:0;border-radius:9px;font-weight:700;cursor:pointer;font-size:12px}
+/* cards */
+.results{margin-top:14px}
+.card{background:#141414;border:1px solid #2a2a2a;border-radius:14px;padding:12px 13px;margin-bottom:8px;display:flex;align-items:center;gap:11px;animation:ci .2s ease both}
+@keyframes ci{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.card.inv{opacity:.55}
+.card.twofa{border-color:#3a2a4a}
+.av{width:46px;height:46px;border-radius:50%;background:#1c1c1c;flex-shrink:0;border:2px solid #2a2a2a;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:22px}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.info{flex:1;min-width:0}
+.nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dim{color:#666}
+.mt{font-size:11px;color:#888;margin-top:2px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bdg{font-size:11px;font-weight:700;padding:5px 11px;border-radius:99px;white-space:nowrap;flex-shrink:0}
+.bdg.v{background:rgba(74,222,128,.12);color:#4ade80;border:1px solid rgba(74,222,128,.2)}
+.bdg.i{background:rgba(248,113,113,.1);color:#f87171;border:1px solid rgba(248,113,113,.18)}
+.bdg.t{background:rgba(167,139,250,.12);color:#a78bfa;border:1px solid rgba(167,139,250,.2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Account Checker</h1>
+  <p class="sub">3 kategori: <span style="color:#4ade80">cookie.txt</span> (langsung masuk) &bull; <span style="color:#a78bfa">2fa.txt</span> (pw valid kena v2l) &bull; <span style="color:#f87171">invalid.txt</span> (pw salah)</p>
+
+  <div class="box">
+    <div class="bt"><span class="tg">COMBO</span></div>
+    <textarea id="ta" rows="6" placeholder="username:password&#10;username:password:ip&#10;username|password"></textarea>
+    <div class="row"><input type="file" class="inp" id="fi" accept=".txt"></div>
+  </div>
+
+  <div class="box">
+    <div class="bt"><span class="tg">PROXY</span><span id="pxCnt" class="px-cnt">0 loaded</span></div>
+    <textarea id="pxTa" rows="3" placeholder="ip:port&#10;ip:port:user:pass&#10;socks5://user:pass@ip:port&#10;(kosong = no proxy)"></textarea>
+    <div class="row"><input type="file" class="inp" id="pxFi" accept=".txt"></div>
+    <button class="load-btn" onclick="loadPx()">Load Proxies</button>
+  </div>
+
+  <div class="box">
+    <div class="bt"><span class="tg">CAPTCHA + SETTINGS</span></div>
+    <div class="row"><input type="text" class="inp" id="ckKey" placeholder="2Captcha API Key (opsional)"></div>
+    <div class="row"><input type="text" class="inp" id="wh" placeholder="Discord Webhook URL"></div>
+    <div class="row2">
+      <input type="text" class="inp" id="th" placeholder="Thread ID (opsional)">
+      <select class="inp" id="sp">
+        <option value="2.0">Aman 2s</option>
+        <option value="1.5" selected>Normal 1.5s</option>
+        <option value="1.0">Cepat 1s</option>
+        <option value="0.5">Sangat Cepat</option>
+      </select>
+    </div>
+    <div class="row">
+      <select class="inp" id="cc">
+        <option value="2">2 Concurrent</option>
+        <option value="3" selected>3 Concurrent</option>
+        <option value="5">5 Concurrent</option>
+        <option value="8">8 Concurrent</option>
+      </select>
+    </div>
+    <div class="toggle-row">
+      <span>@everyone per akun langsung masuk</span>
+      <div class="toggle on" id="toggleEv" onclick="this.classList.toggle('on')"></div>
+    </div>
+    <button class="btn" id="startBtn" onclick="go()">&#9654; Start Checking</button>
+    <div class="prog" id="prog"><div class="bar" id="bar"></div></div>
+    <div class="stxt" id="stxt">Ready</div>
+
+    <div class="stats" id="stats">
+      <!-- row 1: 3 kategori utama -->
+      <div class="sc"><b id="sCk" class="ok">0</b><span>cookie.txt</span></div>
+      <div class="sc"><b id="s2f" class="pu">0</b><span>2fa.txt</span></div>
+      <div class="sc"><b id="sIn" class="bad">0</b><span>invalid.txt</span></div>
+      <!-- row 2: detail cookie.txt only -->
+      <div class="sc"><b id="sR" class="ok">0</b><span>Total Robux</span></div>
+      <div class="sc"><b id="sA">0</b><span>Total RAP</span></div>
+      <div class="sc"><b id="sO" class="am">0</b><span>Total Spent</span></div>
+      <div class="sc"><b id="sB" class="am">0</b><span>Bacon</span></div>
+      <div class="sc"><b id="sN" class="bad">0</b><span>No Summary</span></div>
+      <div class="sc"><b id="sVe">0</b><span>Email Verified</span></div>
+      <div class="sc"><b id="sP" class="am">0</b><span>Premium</span></div>
+      <div class="sc"><b id="sI">0</b><span>Total Input</span></div>
+      <div class="sc"><b id="sT">0s</b><span>Time</span></div>
+    </div>
+
+    <div class="dl" id="dl" style="display:none">
+      <button onclick="dl('cookie')"  style="background:#22c55e;color:#000">cookie.txt</button>
+      <button onclick="dl('twofa')"   style="background:#a78bfa;color:#fff">2fa.txt</button>
+      <button onclick="dl('invalid')" style="background:#ef4444;color:#fff">invalid.txt</button>
+    </div>
+  </div>
+
+  <div id="results" class="results"></div>
+</div>
+
+<script>
+var jobId=null;
+document.getElementById('fi').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(e){document.getElementById('ta').value=e.target.result||''};r.readAsText(f)};
+document.getElementById('pxFi').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(e){document.getElementById('pxTa').value=e.target.result||''};r.readAsText(f)};
+
+function loadPx(){
+  var txt=document.getElementById('pxTa').value.trim();
+  if(!txt){alert('Isi proxy dulu');return}
+  fetch('/load-proxies',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({proxies:txt})})
+  .then(function(r){return r.json()}).then(function(d){
+    var el=document.getElementById('pxCnt');el.textContent=d.loaded+' loaded';el.style.display='';
+    alert(d.msg);
+  });
+}
+
+function go(){
+  var text=document.getElementById('ta').value.trim();
+  if(!text){document.getElementById('stxt').textContent='Masukkan combo dulu';return}
+  var btn=document.getElementById('startBtn');
+  btn.disabled=true;btn.textContent='Running...';
+  document.getElementById('prog').style.display='block';
+  document.getElementById('stxt').textContent='Memulai job...';
+  document.getElementById('results').innerHTML='';
+  document.getElementById('stats').style.display='none';
+  document.getElementById('dl').style.display='none';
+  document.getElementById('bar').style.width='0';
+
+  fetch('/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    combos:text,webhook:document.getElementById('wh').value.trim(),
+    thread_id:document.getElementById('th').value.trim(),
+    speed:document.getElementById('sp').value,concurrent:document.getElementById('cc').value,
+    captcha_key:document.getElementById('ckKey').value.trim(),
+    tag_everyone:document.getElementById('toggleEv').classList.contains('on'),
+  })}).then(function(r){return r.json()}).then(function(d){
+    if(d.error){document.getElementById('stxt').textContent='Error: '+d.error;resetBtn();return}
+    jobId=d.job_id;
+    var t=setInterval(function(){
+      fetch('/status/'+jobId).then(function(r){return r.json()}).then(function(s){
+        var total=s.total||0; var done=s.done||0;
+        var pct=total?Math.round(done/total*100):0;
+        document.getElementById('bar').style.width=pct+'%';
+        document.getElementById('stxt').innerHTML=
+          'Progress: <b>'+done+'/'+total+'</b>'+
+          ' &bull; <span class="ok">'+(s.valid||0)+' cookie</span>'+
+          ' &bull; <span class="pu">'+(s.twofa||0)+' 2fa</span>'+
+          ' &bull; <span class="bad">'+(s.invalid||0)+' invalid</span>';
+
+        if(s.results&&s.results.length){
+          var seen={};document.querySelectorAll('.card').forEach(function(el){seen[el.id]=1});
+          var frag='';
+          for(var i=s.results.length-1;i>=0;i--){
+            var cid='c'+i;if(seen[cid])continue;
+            var r=s.results[i];
+            var cat=r.category||'invalid';
+            var avHtml=r.avatar?'<img src="'+r.avatar+'" alt="" onerror="this.style.display=\'none\'">'  :'\uD83D\uDC64';
+
+            if(cat==='cookie'){
+              var icon=r.bacon?' \uD83E\uDD53':'';
+              frag='<div class="card" id="'+cid+'">'+
+                '<div class="av">'+avHtml+'</div>'+
+                '<div class="info">'+
+                  '<div class="nm">'+esc(r.username)+icon+'</div>'+
+                  '<div class="mt">pw: '+esc(r.password)+' | ip: '+esc(r.ip||'None')+'</div>'+
+                  '<div class="mt">R: '+r.robux+' | RAP: '+r.rap+' | '+r.twofa+'</div>'+
+                '</div>'+
+                '<span class="bdg v">COOKIE</span>'+
+              '</div>'+frag;
+            } else if(cat==='2fa'){
+              frag='<div class="card twofa" id="'+cid+'">'+
+                '<div class="av">'+avHtml+'</div>'+
+                '<div class="info">'+
+                  '<div class="nm">'+esc(r.username||'?')+'</div>'+
+                  '<div class="mt">pw: '+esc(r.password||'')+'</div>'+
+                  '<div class="mt" style="color:#a78bfa">PW valid — kena 2FA</div>'+
+                '</div>'+
+                '<span class="bdg t">2FA</span>'+
+              '</div>'+frag;
+            } else {
+              frag='<div class="card inv" id="'+cid+'">'+
+                '<div class="av">'+avHtml+'</div>'+
+                '<div class="info">'+
+                  '<div class="nm dim">'+esc(r.username||'Invalid')+'</div>'+
+                  '<div class="mt">'+esc(r.password||'')+'</div>'+
+                '</div>'+
+                '<span class="bdg i">'+stLabel(r.status)+'</span>'+
+              '</div>'+frag;
+            }
+          }
+          if(frag)document.getElementById('results').innerHTML=frag+document.getElementById('results').innerHTML;
+        }
+
+        if(s.finished){
+          clearInterval(t);resetBtn();
+          document.getElementById('stxt').innerHTML=
+            'Selesai &bull; <span class="ok">'+(s.valid||0)+' cookie</span>'+
+            ' &bull; <span class="pu">'+(s.twofa||0)+' 2fa</span>'+
+            ' &bull; <span class="bad">'+(s.invalid||0)+' invalid</span>';
+          document.getElementById('stats').style.display='grid';
+          document.getElementById('sCk').textContent=s.valid||0;
+          document.getElementById('s2f').textContent=s.twofa||0;
+          document.getElementById('sIn').textContent=s.invalid||0;
+          document.getElementById('sR').textContent=(s.total_robux||0).toLocaleString();
+          document.getElementById('sA').textContent=(s.total_rap||0).toLocaleString();
+          document.getElementById('sO').textContent=(s.total_outgoing||0).toLocaleString();
+          document.getElementById('sB').textContent=s.bacon_count||0;
+          document.getElementById('sN').textContent=s.no_summary_count||0;
+          document.getElementById('sVe').textContent=s.email_verified||0;
+          document.getElementById('sP').textContent=s.premium_count||0;
+          document.getElementById('sI').textContent=s.total||0;
+          document.getElementById('sT').textContent=(s.elapsed||0)+'s';
+          document.getElementById('dl').style.display='flex';
+        }
+      }).catch(function(e){console.error(e)});
+    },1000);
+  }).catch(function(e){document.getElementById('stxt').textContent='Error: '+e.message;resetBtn()});
+}
+
+function resetBtn(){var b=document.getElementById('startBtn');b.disabled=false;b.textContent='\u25B6 Start Checking';}
+function stLabel(st){if(!st)return'INVALID';var m={'wrong_password':'WRONG PW','banned':'BANNED','blocked':'BLOCKED','temp_locked':'TEMP LOCK','not_found':'NOT FOUND','captcha':'CAPTCHA','timeout':'TIMEOUT','max_retries':'RETRY','conn_error':'CONN ERR','proxy_error':'PROXY ERR'};return m[st]||st.toUpperCase().slice(0,10);}
+function dl(type){if(jobId)window.open('/download/'+jobId+'/'+type,'_blank')}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+</script>
+</body>
+</html>
+
